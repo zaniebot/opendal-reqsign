@@ -331,9 +331,6 @@ fn canonicalize_query(
         return Ok(());
     }
 
-    // Sort by param name
-    ctx.query.sort();
-
     ctx.query = ctx
         .query
         .iter()
@@ -344,6 +341,9 @@ fn canonicalize_query(
             )
         })
         .collect();
+
+    // Sort by encoded parameter name, then encoded value.
+    ctx.query.sort();
 
     Ok(())
 }
@@ -388,6 +388,10 @@ mod tests {
             ("get_request", test_get_request),
             ("get_request_with_sse", test_get_request_with_sse),
             ("get_request_with_query", test_get_request_with_query),
+            (
+                "get_request_with_encoded_query",
+                test_get_request_with_encoded_query,
+            ),
             ("get_request_virtual_host", test_get_request_virtual_host),
             (
                 "get_request_with_query_virtual_host",
@@ -446,6 +450,16 @@ mod tests {
         let mut req = Request::new("");
         *req.method_mut() = http::Method::GET;
         *req.uri_mut() = "http://127.0.0.1:9000/hello?list-type=2&max-keys=3&prefix=CI/&start-after=ExampleGuide.pdf"
+            .parse()
+            .expect("url must be valid");
+
+        req
+    }
+
+    fn test_get_request_with_encoded_query() -> Request<&'static str> {
+        let mut req = Request::new("");
+        *req.method_mut() = http::Method::GET;
+        *req.uri_mut() = "http://127.0.0.1:9000/hello?a=2&%C3%A9=1"
             .parse()
             .expect("url must be valid");
 
